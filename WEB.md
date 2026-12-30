@@ -76,7 +76,7 @@ Opening the site, typing and changing filters send no requests to catalog provid
 
 Run `python3 -B -S solis_web.py --local-cache` on your own machine. Enable **Keep results for 24 hours**. After each completed search the app saves metadata automatically in this browser for this origin. **Cached** searches those records without contacting providers. Use the same address and port and keep the local web process running. Offline lookup does not require an internet connection.
 
-The limit is 12 searches, up to 64 rows each and 512 KiB of JSON total. Older pages leave first. A repeat replaces the same query and source selection. Expired pages are pruned when the app runs or next opens. **Clear cache** removes the saved records. Switching off caching also disables future saves. Titles and a digest of the query and selected origins can reveal reading interests on a shared machine. No raw query history, files, artwork, access links or credentials are saved. A provider must be available to retrieve a file. Public launch omits the cache controls and storage code.
+The limit is 12 searches, up to 64 rows each and 512 KiB of JSON total. Older pages leave first. A repeat replaces the same query and source selection. Expired pages are pruned when the app runs or next opens. **Clear cache** removes the saved records. Switching off caching also disables future saves. Titles and a digest of the query and selected catalogs can reveal reading interests on a shared machine. No raw query history, files, artwork, access links or credentials are saved. A provider must be available to retrieve a file. Public launch omits the cache controls and storage code.
 
 ## Operator catalogs
 
@@ -98,3 +98,10 @@ The [AGPL v3 license](LICENSE) covers the code. The separate title-page image `a
 Build locally from the checkout or extracted web ZIP with the same build command. Two internal rewrites map the catalog and discovery paths to JSON files. The static version has no private cache interface, custom peer list or Sol routes. For browser tests in the checkout run `python3 -m unittest -v test_static` with the [adapter test dependencies](ADAPTERS.md#checks). This checks a local equivalent of the rewrites, headers and public UI. Use the dedicated Python launch above for personal mode.
 
 Vercel references cover [project configuration](https://vercel.com/docs/project-configuration/vercel-json), [the build image](https://vercel.com/docs/builds/build-image) and [adding a domain](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
+
+### Check same-host catalogs and missing languages
+
+1. Extract a fresh web ZIP and run `python3 -B -S solis_web.py --local-cache` from its root. Open `http://127.0.0.1:8788/` in a fresh browser profile and enable **Keep results for 24 hours**.
+2. Select only **Internet Archive**, search for **Plato**, and wait for the source to answer. Repeat with only **Project Gutenberg**. Both use archive.org. With nonempty responses, the cache should show two saved searches. Repeat the first search and check the count stays at two.
+3. Choose only **Europe PMC** and search for **The FAIR Guiding Principles**. Under **References**, open the details for DOI `10.1038/sdata.2016.18`. Expect **Unknown** when the source supplies no language. Switch the browser offline, choose **Cached**, and search for **FAIR Guiding**. Check that the metadata remains searchable without file actions.
+4. For deterministic coverage without live providers, run `python3 -m unittest -v test_static test_public_web` in the checkout with the [browser test dependencies](ADAPTERS.md#checks).

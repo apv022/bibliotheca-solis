@@ -76,7 +76,9 @@ const LocalCache=(()=>{
     if(!$('cache-opt').checked||!results.length)return;
     const current=generation;
     try{
-      const key=JSON.stringify([q.normalize('NFC').toLowerCase(),sources.map(p=>p.origin).sort()]);
+      // Several catalogs share an API host. Keep their searches independent.
+      const catalogs=sources.map(p=>p.kind ? p.origin+'#'+p.kind : p.origin).sort();
+      const key=JSON.stringify([q.normalize('NFC').toLowerCase(),catalogs]);
       const digest=await crypto.subtle.digest('SHA-256',encoder.encode(key));
       if(current!==generation)return;
       const id=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');

@@ -120,6 +120,7 @@ async function test(browser,url,mobile,cache){
   await click('#list article button');
   assert.equal(await page.locator('#edition-dialog a').count(),0);
   assert.match(await page.locator('#edition-facts').innerText(),/Example institution/);
+  assert.match(await page.locator('#edition-facts').innerText(),/Language\s+Unknown/);
   assert(!page.url().includes('edition'));
   await click('#edition-close');
   await upload(Buffer.alloc(262145));await page.getByText(/Could not open this catalog/).waitFor();
@@ -191,6 +192,14 @@ async function test(browser,url,mobile,cache){
     assert.match(await page.locator('#edition-facts').innerText(),/Saved metadata only/);
     await click('#edition-close');
     assert.deepEqual(local.slice(before),[]);
+    const sharedHost=await page.evaluate(async key=>{
+      const item=JSON.parse(localStorage.getItem(key))[0].rows[0];
+      for(const [kind,title] of [['ia','First'],['gutenberg','Second'],['ia','Updated']]){
+        await LocalCache.capture('Plato',[{origin:'https://archive.org',kind}],[{...item,title}]);
+      }
+      return JSON.parse(localStorage.getItem(key)).slice(0,2).map(p=>p.rows[0].title);
+    },key);
+    assert.deepEqual(sharedHost,['Updated','Second']);
     // Feed the same cache implementation more than one full retention window.
     const stats=await page.evaluate(async key=>{
       const item=JSON.parse(localStorage.getItem(key))[0].rows[0];

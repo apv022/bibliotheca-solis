@@ -4,7 +4,10 @@ const node = (tag, text) => Object.assign(document.createElement(tag), {textCont
 const button = (text, action) => Object.assign(node('button',text), {onclick:action});
 const fold = s => s.normalize('NFD').replace(/(\p{Script=Latin})\p{Mark}+/gu,'$1').normalize('NFC').toLowerCase();
 const languages = new Intl.DisplayNames(['en'],{type:'language'});
-const languageName = code => (code||'und').split('; ').map(c=>{try{return languages.of(c)||c}catch{return c}}).join(' / ');
+const languageName = code => (code||'und').split('; ').map(c=>{
+  if(c==='und')return 'Unknown';
+  try{return languages.of(c)||c}catch{return c}
+}).join(' / ');
 const credits = b => [b.author||'No named author',b.translator && 'Translated by '+b.translator].filter(Boolean).join(' · ');
 let books=[], results=[], hits={}, book, frame, part, request=0, shown;
 let hosted=false, publicWeb=false, cacheView=false, fileView=false, availability='all', detailReturn;
