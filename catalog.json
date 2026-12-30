@@ -1,0 +1,22 @@
+[
+  {
+    "title": "The Republic",
+    "author": "Plato",
+    "translator": "Benjamin Jowett",
+    "language": "en",
+    "date": "1998-10-01",
+    "edition": "Project Gutenberg #1497",
+    "source": "https://www.gutenberg.org/ebooks/1497",
+    "rights": "Public domain in the USA.",
+    "url": "https://gutenberg.pglaf.org/cache/epub/1497/pg1497.epub",
+    "id": "1497",
+    "format": "epub",
+    "sha256": "ee25669d6f01d3b3da12da32bd05500222fafaf29e5aec1fdc4c66a743dd621a",
+    "tags": [
+      [
+        "Philosophy",
+        "Platonic dialogues"
+      ]
+    ]
+  }
+]

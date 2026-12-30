@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Study · Wireframes</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="study.css">
+<header><button id="toggle" aria-controls="rail" aria-expanded="false">☰ Browse</button><strong><img class="thoth-logo" src="/icon.svg" alt=""><span>Wireframes</span></strong><a id="library" href="/" hidden>← Bibliotheca Solis</a></header>
+<aside id="rail">
+<a class="brand" href="#home"><img class="thoth-logo" src="/icon.svg" alt="">Wireframes</a>
+<input id="query" type="search" placeholder="Search study index" aria-label="Search Wireframes" maxlength="120">
+<nav id="menu" aria-label="Study filters"></nav>
+<div id="bottom"><p id="summary"></p><button id="refresh">Reload local index</button></div>
+</aside>
+<main id="page" tabindex="-1" aria-live="polite">Opening local index…</main>
+<script src="board.js"></script>
+<script src="study.js"></script>
+</html>

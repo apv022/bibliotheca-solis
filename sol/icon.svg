@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" color="#25201a">
+  <title>Lapis Philosophorum</title>
+  <style>@media (prefers-color-scheme: dark) { svg { color: #e7c178 } }</style>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+    <circle cx="64" cy="64" r="55"/>
+    <path d="M64 9 L111.6 91.5 H16.4 Z"/>
+    <rect x="46" y="54" width="36" height="36"/>
+    <circle cx="64" cy="72" r="15.5"/>
+  </g>
+</svg>
