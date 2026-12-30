@@ -109,6 +109,7 @@ async function test(browser,url,mobile,cache){
   assert.match(await page.locator('#coverage').textContent(),/WorldCat/);
   assert.match(await page.locator('#coverage').textContent(),/Google Books/);
   await click('#file-view');
+  assert.equal(await page.locator('#lookups').isVisible(),false);
   const traffic=local.length;
   const entry={metadata:{title:'Private Study',author:[{name:'Test'}],published:'2020-01-01',
     identifier:'urn:isbn:9781783748112'},links:[{href:'https://example.org/book.pdf'}]};
@@ -134,7 +135,37 @@ async function test(browser,url,mobile,cache){
   await click('#featured');
   assert.equal(await page.locator('#edition-external a').getAttribute('href'),'https://www.e-rara.ch/cgj/download/pdf/1905969');
   await click('#edition-close');
-  await page.locator('#query').fill('anonymous test');
+  // Lookup links follow the typed query and never request anything by themselves.
+  const links=async()=>Object.fromEntries(await page.locator('#lookups a').evaluateAll(list=>
+    list.map(a=>[a.textContent,a.href])));
+  const fill=q=>page.locator('#query').fill(q);
+  await fill('anonymous test');
+  let shown=await links();
+  assert.deepEqual(Object.keys(shown),['WorldCat','Goodreads','OverDrive / Libby','ISBN register',
+    'Bloomsbury Collections','Taiwan eBook','SKLIB','iRead eBooks']);
+  assert.equal(shown.WorldCat,'https://www.worldcat.org/search?q=anonymous%20test');
+  assert.equal(shown['Taiwan eBook'],
+    'https://taiwanebook.ncl.edu.tw/en/search/all/%22anonymous%20test%22/all/asc/grid/1');
+  assert(shown.SKLIB.includes('&q=anonymous%2520test&'));
+  assert(shown['iRead eBooks'].includes('&sl%5B2%5D.k=anonymous%20test&sl%5B2%5D.fn=1&'));
+  assert(await page.locator('#lookups a').evaluateAll(list=>list.every(a=>a.protocol==='https:'&&
+    a.target==='_blank'&&a.rel==='noopener noreferrer'&&a.referrerPolicy==='no-referrer')));
+  await click('#lookups summary');
+  assert(await page.locator('#lookups a').first().isVisible());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await fill('978-1-78374-811-2');
+  shown=await links();
+  assert.equal(shown['Google Books'],'https://books.google.com/books?vid=ISBN9781783748112');
+  assert.equal(shown.ISBNdb,'https://isbndb.com/book/9781783748112');
+  assert.equal(shown['ISBN register'],undefined);
+  await fill('10.1000/demo');
+  assert.equal((await links())['Taiwan eBook'],undefined);
+  await fill('???');
+  assert.equal(await page.locator('#lookups').isVisible(),false);
+  await fill('a & b?#');
+  assert.equal((await links()).WorldCat,'https://www.worldcat.org/search?q=a%20%26%20b%3F%23');
+  await click('#lookups summary');
+  await fill('anonymous test');
   assert.deepEqual([requests.length,files.length,covers.length],[0,0,0]);
   assert.equal(await page.evaluate(()=>localStorage.length),0);
   if(cache)await click('#cache-opt');

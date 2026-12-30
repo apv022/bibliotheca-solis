@@ -425,7 +425,7 @@ function selectionReset(){
     $('selection-action').textContent=previous?'Replace selected page':'Index selected page';
     $('selection-note').textContent=peer.origin+' · '+(previous?
       'Replaces '+previous.count+' records saved on '+previous.stamp.slice(0,10)+'.':'No page saved yet.')+
-      ' Choose an authorized metadata page. No provider is contacted.';
+      ' Choose a metadata page. No provider is contacted.';
   }
   $('selection-rights').checked=false;
   $('selection-action').disabled=true;

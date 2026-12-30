@@ -26,6 +26,10 @@ Availability and ordering can change. Results arrive independently. The counts a
 
 Expand **Sources** and select just the catalog you want to try. Use **Biology** for OpenStax, **astronomy** for arXiv or Europe PMC, **history** for DOAB or OAPEN, and **Pride and Prejudice** for Gutenberg. Try **LCCN 04002270** or **HTID dul1.ark:/13960/t33216529** for HathiTrust and **10.3931/e-rara-1** for e-rara. Reference searches switch to **References** automatically when selected on their own. Mixed searches start with **Downloads**.
 
+## Look up elsewhere
+
+Type a title, author or ISBN and expand **Look up elsewhere** above the results. Each entry opens that catalog's own search in a new tab. An ISBN adds Google Books and ISBNdb and drops the publisher register. These are links only: the app requests nothing and shows none of their records. See [lookup links](SOURCE_COVERAGE.md#lookup-links) for how each address was checked.
+
 ## Open a metadata file
 
 Choose **Import** and open an OPDS 2 JSON feed with a top-level publications array, or a Bibliotheca JSON snapshot. Try [these two open records](samples/open-catalog.json) and search for **Japji**. The browser reads at most 200 rows and 256 KiB of UTF-8 JSON. Imported entries have no reader, file or network actions. Search and filters run in this tab without contacting the host, providers or relays. Switching back to Discover clears the search box. A new valid file replaces the previous selection. Clear it or reload to discard the records. No import enters the optional browser cache or Sol profile.
@@ -58,7 +62,7 @@ Keep proxy access logging off, preserve the app's security headers and cap reque
 
 ## Privacy and networking
 
-Opening the site, typing and changing filters send no requests to catalog providers. Explicit submission and named search shortcuts send the query, Origin, network address and ordinary browser metadata to selected catalogs. Internet Archive and Zenodo are selected initially. Configure other catalogs in **Sources**. Providers can log their requests. Search uses HTTPS, CORS, omitted credentials, no referrer and no followed redirects. Queries do not enter the page URL or the public Python server. The app does not set cookies or send analytics.
+Opening the site, typing and changing filters send no requests to catalog providers. Explicit submission and named search shortcuts send the query, Origin, network address and ordinary browser metadata to selected catalogs. Internet Archive and Zenodo are selected initially. Configure other catalogs in **Sources**. Providers can log their requests. Search uses HTTPS, CORS, omitted credentials, no referrer and no followed redirects. Queries do not enter the page URL or the public Python server. The app does not set cookies or send analytics. A **Look up elsewhere** link holds your query and sends it to that one site, only when you open it.
 
 * **Internet Archive** uses Advanced Search for open texts. It requires a Public Domain Mark with a publication year through 1930, CC0 1.0, CC BY 4.0 or CC BY-SA 4.0. It excludes restricted and lending collections. Opening an edition checks the item's metadata, current rights, privacy flags, safe names, sizes and media formats. Only matching PDF, EPUB and TXT links are constructed.
 * **Zenodo** uses public records search for open publications. It accepts direct PDF, EPUB and TXT offers from the matching record and file path under CC0 1.0, CC BY 4.0 or CC BY-SA 4.0. Other publication records remain references. No deposit or account tools are used.
