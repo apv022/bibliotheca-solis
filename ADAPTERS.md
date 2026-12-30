@@ -57,3 +57,31 @@ python3 demo_peers.py
 ```
 
 Try both independent synthetic catalogs, partial failure, cancellation, malformed data, covers, direct file and wrong-digest cases, offline cache and selected-page replay. Run `python3 package_web.py /tmp/bibliotheca-solis-web.zip`, extract the ZIP and use [the launch and live checks](WEB.md). The ZIP includes the web sources and safe JSON samples. Full integration tests, the paired host and the two-peer demo live in the repository.
+
+## Local file contract
+
+The public **Import** view in `public.js` accepts UTF-8 JSON from a local file. Supported records envelopes are `bibliotheca-solis/1`, `bibliotheca-solis/node/1`, `bibliotheca-search/1` and `bibliotheca-selected/1`. An optional top-level `provider` or selected page's `peer.name` labels the file. A label is self-reported. For OPDS 2, export a single page with `publications[].metadata`. The following is a synthetic example.
+
+```json
+{"metadata":{"title":"Example catalog"},"publications":[
+  {"metadata":{"title":"A Sky in Motion","author":[{"name":"Mira Example"}],
+   "language":["en"],"published":"2001-01-01","subject":[{"name":"Astronomy"}]}}
+]}
+```
+
+Use plain string titles and the first author, language and subject. ISBN and DOI may be direct fields or OPDS identifier URNs. Exact duplicates of the same edition and subject collapse. Records are reference-only and ephemeral. Links, access actions, images and registration data from the file stay inactive. Remote OPDS pagination and XML feeds are outside this import format.
+
+## Credentialed catalogs
+
+This is a connector design for operators with an eligible agreement. The public build includes no Google or OCLC credentials or dedicated client. The [Google Books identification rules](https://developers.google.com/books/docs/v1/using) require a key or OAuth even for public volume queries. [WorldCat Search](https://www.oclc.org/developer/api/oclc-apis/worldcat-search-api.en.html) requires qualifying subscriptions and a WSKey. Check display, attribution and temporary storage terms before enabling either. If even short in-memory or opt-in private caching is excluded, keep the source disconnected.
+
+Run the connector separately on an operator-controlled HTTPS origin. An example frontend peer file for the Python launch is shown below. Use only your own endpoint. The name and origin are public.
+
+```json
+[{"name":"WorldCat / OCLC","origin":"https://catalog.example"}]
+```
+
+1. Set a fixed provider in the connector's private configuration. Keep credential references in its secret manager. For OCLC use the institution's approved API scopes and authentication flow. For Google use a restricted server key or OAuth and meet its branding requirements. Never put a secret in a peer file, Vercel build variable, static asset, client URL or browser response.
+2. Expose the v1 POST contract above only to the intended audience. Restrict CORS to known frontend origins and enforce institutional access separately. CORS alone does not authenticate a user. If institution login is mandatory, the anonymous peer client cannot satisfy it. Use a separate institution portal instead.
+3. Accept only a literal query and bounded limit. Pin the upstream API, reject caller-supplied paths and URLs, refuse redirects, enforce provider quotas, use a short deadline and redact credentials and search terms from logs. Return reference actions on the operator's origin with validated identifiers, required attribution and stated provenance. Never relay file bytes.
+4. Validate with disposable contract fixtures and the operator's approved test environment before registration. Use `solis_web.py --peers` for the operator launch. The stock static build has no custom peers. A custom build needs an explicit review of its public descriptor and exact CSP origin. No signed announcement can grant access.

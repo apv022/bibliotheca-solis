@@ -16,11 +16,18 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC = {
     'ia': ('Internet Archive', 'archive.org', 'Open texts · PDF, EPUB, TXT'),
     'zenodo': ('Zenodo', 'zenodo.org', 'Open publications · PDF, EPUB, TXT'),
+    'gutenberg': ('Project Gutenberg', 'archive.org', 'Via Internet Archive · edition references'),
+    'openstax': ('OpenStax', 'openstax.org', 'Live textbooks · open PDFs and references'),
+    'arxiv': ('arXiv', 'api.openalex.org', 'Via OpenAlex · preprint records and listed open PDFs'),
+    'doab': ('DOAB', 'api.openalex.org', 'Via OpenAlex · open book references'),
+    'oapen': ('OAPEN', 'api.openalex.org', 'Via OpenAlex · open book references'),
+    'europepmc': ('Europe PMC', 'www.ebi.ac.uk', 'Open research · article references'),
+    'erara': ('e-rara', 'api.datacite.org', 'Via DataCite · e-rara DOI only'),
     'openlibrary': ('Open Library', 'openlibrary.org', 'Works, covers and borrowing information'),
     'doaj': ('DOAJ', 'doaj.org', 'Open access article references'),
     'crossref': ('Crossref', 'api.crossref.org', 'DOI references'),
     'openalex': ('OpenAlex', 'api.openalex.org', 'Research references · shared free quota'),
-    'hathitrust': ('HathiTrust', 'catalog.hathitrust.org', 'Public domain · ISBN, OCLC or HT number only'),
+    'hathitrust': ('HathiTrust', 'catalog.hathitrust.org', 'Public domain · ISBN, OCLC, LCCN, ISSN, HT number or HTID'),
 }
 # These original CC0 regression pages are opt-in. No library or file inputs.
 PAGES = [
@@ -117,7 +124,7 @@ def serve(profile, port, share_nodes=False, peer_file=None, share_selected=False
             sources.append(dict(kind=key, name=name, origin='https://'+host, description=description))
             coverage[key] = 'On demand · ' + description
     routes = assets(public, sample, local_cache)
-    origins = ' '.join(peer['origin'] for peer in sources+peers)
+    origins = ' '.join(dict.fromkeys(peer['origin'] for peer in sources+peers))
     images = (" https://archive.org https://covers.openlibrary.org https://*.us.archive.org"
               " https://*.eu.archive.org") if public else ''
     csp = (f"default-src 'self'; connect-src 'self' {origins}; img-src 'self'{images}; "

@@ -1,5 +1,6 @@
 """Exercise vercel.json rewrites and headers locally with synthetic API responses."""
 import json
+import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import subprocess
@@ -30,7 +31,10 @@ class StaticSite(unittest.TestCase):
             dist = root/'dist'
             (root/'peers.json').write_text('private')
             (root/'catalog.json').write_text('private')
-            subprocess.run(cfg['buildCommand'].split(), cwd=root, check=True)
+            env = dict(os.environ, GOOGLE_BOOKS_API_KEY='sentinel-key', OCLC_WSKEY='sentinel-key')
+            subprocess.run(cfg['buildCommand'].split(), cwd=root, check=True, env=env)
+            for asset in dist.iterdir():
+                self.assertNotIn(b'sentinel-key', asset.read_bytes())
             self.assertEqual({p.name for p in dist.iterdir()}, FILES)
             self.assertEqual(archive, (dist/'source.zip').read_bytes())
             self.assertEqual(len(cfg['headers']), 1)

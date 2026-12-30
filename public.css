@@ -76,3 +76,9 @@
 .cache-view .rail-label,.cache-view #recent-nav{display:none}
 .cache-view #list{margin-top:1.2rem}
 #next-page{display:block;margin:1.7rem auto 0;color:var(--sun);border-color:#514a3e}
+#views{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem 1rem}
+#file-panel{font-size:.87rem;color:var(--thoth-muted);margin-bottom:1rem;overflow-wrap:anywhere}
+#file-panel p{margin:.4rem 0}
+#catalog-file{width:min(100%,17rem);min-height:44px;font-size:.86rem}
+#catalog-file::file-selector-button{border:1px solid var(--thoth-line);border-radius:.55rem;min-height:44px;background:#232322;color:var(--sun);padding:0 .85rem;cursor:pointer}
+#file-status{display:block;margin-top:.5rem}

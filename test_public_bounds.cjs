@@ -13,9 +13,10 @@ const env={URL,URLSearchParams,TextDecoder,AbortController,
     requests.push(new URL(url));
     return new Response(JSON.stringify(payload),{status,headers:{'content-type':type}});
   }};
-const {api,search}=vm.runInNewContext(['peers.js','public.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n')+
-  ';({api:PublicCatalog,search:PeerSearch})',env);
-const hosts={ia:'archive.org',zenodo:'zenodo.org',doaj:'doaj.org',openalex:'api.openalex.org',
+const {api,search,imports}=vm.runInNewContext(['peers.js','public.js'].map(p=>fs.readFileSync(p,'utf8')).join('\n')+
+  ';({api:PublicCatalog,search:PeerSearch,imports:CatalogFile})',env);
+const hosts={gutenberg:'archive.org',arxiv:'api.openalex.org',doab:'api.openalex.org',oapen:'api.openalex.org',
+  openstax:'openstax.org',erara:'api.datacite.org',europepmc:'www.ebi.ac.uk',ia:'archive.org',zenodo:'zenodo.org',doaj:'doaj.org',openalex:'api.openalex.org',
   hathitrust:'catalog.hathitrust.org',openlibrary:'openlibrary.org',crossref:'api.crossref.org'};
 const source=kind=>({kind,name:kind,origin:'https://'+hosts[kind]});
 async function query(kind,data,q='Atlas',number=1){
@@ -33,6 +34,11 @@ async function query(kind,data,q='Atlas',number=1){
   assert.equal(rows.length,1);
   assert.equal(rows[0].language,'en');
   assert(!requests.at(-1).searchParams.get('q').includes('*:*'));
+  const pg={...open,collection:['gutenberg'],'external-identifier':'urn:gutenberg:1497'};
+  const pgRows=await query('gutenberg',{response:{docs:[pg,{...pg,collection:['other']},
+    {...pg,'external-identifier':'urn:gutenberg:../1'},{...pg,'access-restricted-item':true}]}});
+  assert.equal(pgRows.length,1);assert.equal(pgRows[0].access.url,'https://www.gutenberg.org/ebooks/1497');
+  assert(!pgRows[0].formats);assert.equal(pgRows[0].access.kind,'reference');
   const files=[{name:'Sky Atlas [1884].pdf',size:'4502',format:'Text PDF'},
     ...['/bad.pdf','../bad.pdf','https://other.test/x.pdf','foo%2Fx.pdf','evil.js','a.exe?b.pdf']
       .map(name=>({name,size:'1',format:'Text PDF'})),
@@ -70,7 +76,55 @@ async function query(kind,data,q='Atlas',number=1){
   assert.equal((await query('hathitrust',ht,'HT 004127601')).length,1);
   ht.items[0].rightsCode='ic';
   assert.equal((await query('hathitrust',ht,'oclc 2521239')).length,0);
+  assert.equal(api.hathiID('LCCN 04002270'),'lccn/04002270');
+  assert.equal(api.hathiID('ISSN 0028-0836'),'issn/00280836');
+  assert.equal(api.hathiID('HTID dul1.ark:/13960/t33216529'),'htid/dul1.ark:/13960/t33216529');
+  assert.equal(api.hathiID('HTID x.ark:/12/../path'),'');
+  const work={id:'https://openalex.org/W123',title:'Sky',publication_year:2022};
+  const ar={source:{id:'https://openalex.org/S4306400194'},is_oa:true,license:'cc-by',
+    landing_page_url:'http://arxiv.org/abs/2201.12345',pdf_url:'https://arxiv.org/pdf/2201.12345'};
+  const pre=async changes=>(await query('arxiv',{results:[{...work,locations:[{...ar,...changes}]}]}))[0];
+  assert.equal((await pre({})).files[0].url,ar.pdf_url);
+  assert.equal(requests.at(-1).searchParams.get('filter'),'locations.source.id:S4306400194');
+  for(const changes of [{license:null},{is_oa:false},{pdf_url:ar.pdf_url+'6'},{pdf_url:'https://evil.example/book.pdf'}])
+    assert.equal((await pre(changes)).files,undefined);
+  assert.equal(await pre({landing_page_url:'https://arxiv.org/abs/../../test'}),undefined);
+  assert.equal(await pre({source:{id:'wrong'}}),undefined);
+  const references=[];
+  for(const [kind,id] of [['doab','S4306400539'],['oapen','S4306402535']]){
+    const location={...ar,source:{id:'https://openalex.org/'+id},landing_page_url:'https://evil.example/abc'};
+    const [book]=await query(kind,{results:[{...work,locations:[location]}]});
+    assert.equal(book.access.url,work.id);assert.equal(book.files,undefined);
+    assert.equal(requests.at(-1).searchParams.get('filter'),'locations.source.id:'+id);
+    references.push([book]);
+  }
+  assert.equal(search.merge(references,'Sky')[0].sources.length,2);
+  const stax={title:'Biology',book_state:'live',meta:{type:'books.Book',slug:'biology',html_url:'https://openstax.org/details/books/biology'},
+    license_url:'https://creativecommons.org/licenses/by-nc-sa/4.0/',require_login_message_text:null,
+    pdf_url:'https://assets.openstax.org/oscms-prodcms/media/documents/Biology-2e.pdf'};
+  const textbook=async change=>(await query('openstax',{items:[{...stax,...change}]}))[0];
+  assert.equal((await textbook({})).files[0].url,stax.pdf_url);
+  assert.equal(await textbook({book_state:'retired'}),undefined);
+  for(const change of [{license_url:'invalid'},{pdf_url:stax.pdf_url+'?token=bad'},{require_login_message_text:'Sign in'}])
+    assert.equal((await textbook(change)).files,undefined);
+  const m={pmcid:'PMC123',title:'Article',isOpenAccess:'Y'};
+  const pmcs=await query('europepmc',{resultList:{result:[m,{...m,isOpenAccess:'N'},{...m,pmcid:'../'}]}});
+  assert.equal(pmcs.length,1);assert.equal(pmcs[0].access.url,'https://europepmc.org/articles/PMC123');
+  const id='10.3931/e-rara-1';
+  const data={id,attributes:{doi:id,url:'https://www.e-rara.ch/zut/doi/'+id,titles:[{title:'Edition'}]},
+    relationships:{client:{data:{id:'ethz.e-rara'}}}};
+  assert.equal((await query('erara',{data},id))[0].access.kind,'reference');
+  await assert.rejects(query('erara',{data},'e-rara-2'));
+  data.attributes.url='https://evil.example/'+id;await assert.rejects(query('erara',{data},id));
+  for(const schema of ['bibliotheca-solis/1','bibliotheca-selected/1','bibliotheca-search/1','bibliotheca-solis/node/1']){
+    const a={title:'Study',author:'Author',access:{kind:'download'},source:'https://evil.example',cover:{path:'x'}};
+    const records=imports.parse({schema,records:[a,a]});
+    assert.equal(records.length,1);assert(!records[0].access&&!records[0].art);
+    assert(!JSON.stringify(records).includes('evil.example'));
+    assert.throws(()=>imports.parse({schema,records:Array(201).fill(a)}));
+  }
   const before=requests.length;
+  await assert.rejects(query('erara',{},'10.3931/../other'));
   await assert.rejects(query('hathitrust',ht,'Jane'));
   await assert.rejects(query('ia',{},'a'.repeat(129)));
   await assert.rejects(query('ia',{},'q',4));
@@ -87,5 +141,5 @@ async function query(kind,data,q='Atlas',number=1){
   const after=requests.length;
   await assert.rejects(query('openlibrary',{docs:[]}));
   assert.equal(requests.length,after);
-  console.log('All seven adapters, links, rights, withdrawal, injection, DOI merge, paging, body limits, 429 backoff passed');
+  console.log('All fourteen adapters, links, rights, withdrawal, injection, DOI merge, paging, body limits, 429 backoff passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

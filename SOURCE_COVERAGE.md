@@ -1,6 +1,6 @@
 # Catalog sources
 
-The historical inventory below records reported Anna’s Archive source families. A name in the inventory does not establish current service coverage, redistribution rights or reachability. The [web frontend](WEB.md) has separate live adapters. Local snapshots are optional.
+The [web frontend](WEB.md) has 14 selectable searches and lookups. Some share an index. The inventory below records collection names separately from their connection status.
 
 ## Browser interfaces
 
@@ -12,13 +12,19 @@ The historical inventory below records reported Anna’s Archive source families
 | [DOAJ](https://doaj.org/api/v4/docs) | Article search, [CC0 metadata](https://doaj.org/terms/) | Article reference |
 | [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) | Public bibliographic works queries | DOI reference |
 | [OpenAlex](https://help.openalex.org/api/authentication/) | First public results page, subject to the shared keyless IP quota | Work reference |
-| [HathiTrust](https://www.hathitrust.org/member-libraries/resources-for-librarians/data-resources/bibliographic-api/) | Single identifier lookup, pd and full view only | Holding reference |
-| [e-rara](https://www.e-rara.ch/wiki/apiinfo) | One local citation and IIIF thumbnail for the featured 1617 edition | PDF link published by the holding institution. No collection search |
+| [HathiTrust](https://www.hathitrust.org/member-libraries/resources-for-librarians/data-resources/bibliographic-api/) | ISBN, OCLC, LCCN, ISSN, HT record number or HTID. Requires pd and full view | Holding reference |
+| [e-rara](https://www.e-rara.ch/wiki/apiinfo) | Lookup by DOI through [DataCite](https://support.datacite.org/docs/api-get-doi), restricted to the ethz.e-rara client | Reference only. The separately featured 1617 edition includes an institutional PDF link |
+| [Project Gutenberg](https://www.gutenberg.org/help/bibliographic_record.html) | Internet Archive Advanced Search, Gutenberg collection and matching external identifier | Edition page at Gutenberg, reference only |
+| [OpenStax](https://openstax.org/subjects) | Public [books CMS](https://openstax.org/apps/cms/api/v2/pages/?type=books.Book&limit=1), live titles only | Listed open PDFs at the publisher when license and access fields match |
+| [arXiv](https://info.arxiv.org/help/api/user-manual.html) | [OpenAlex repository location](https://openalex.org/S4306400194) | arXiv abstract, plus a PDF for an open location with matching identifier and listed CC license |
+| [Europe PMC](https://europepmc.org/RestfulWebService) | Title search restricted to open access articles with a PMCID | Reference only |
+| [DOAB](https://www.doabooks.org/) | [OpenAlex repository location](https://openalex.org/S4306400539) | Stable repository handle or OpenAlex reference |
+| [OAPEN](https://www.oapen.org/) | [OpenAlex repository location](https://openalex.org/S4306402535) | Stable repository handle or OpenAlex reference |
 | Operator endpoints | Up to four reviewed origins in [the v1 protocol](ADAPTERS.md) | Per-record provider offer |
 
 Internet Archive and Zenodo are checked initially. The others require selection. Check the UI for unavailable sources. The app never claims full provider counts. A listing can change between search and navigation. The metadata license does not grant rights to a book, cover or file.
 
-FMHY’s public reading directory lists Z-Library and Library Genesis alongside other reading tools and public-domain resources. It is a directory. No verified reusable search endpoint was identified there for either service. Its listings do not register providers. An independent catalog operator can expose its own records through the same versioned protocol.
+The arXiv Atom service returned no cross-origin read header in our browser compatibility check. The DOAB and OAPEN repository searches use [OpenAlex location filters](https://developers.openalex.org/) and share its keyless quota with arXiv and general OpenAlex search. These indexes can have gaps and lag the original repositories. The OpenStax CMS response format may change. Wikisource and Wikidata searches returned HTTP 403 from the test environment. No Wikimedia search connector is configured. The two Wikidata citations in the sample are local metadata.
 
 [Open Library’s official bulk metadata page](https://openlibrary.org/developers/dumps) also lists torrent distribution. That is an operator transport option, outside normal browser search. This app does not ingest those dumps or participate in swarms.
 
@@ -39,32 +45,34 @@ Open the printed loopback address and search for Sparrow. Select the cover or ti
 
 Only use metadata you may index. The operator label is supplied locally and does not verify identity. Confirm provenance and permissions out of band. The hosted mode excludes all node records unless explicitly started with `--share-node-metadata`, which exposes **every node record in the selected profile**. Use a dedicated public profile and verify display and redistribution rights first.
 
-## Historical inventory and offline parsers
+## Collection provenance and connections
 
-| Reported family | Registry key | Supported metadata or alternative |
+The following names include source families reported by Anna’s Archive. The second column identifies local registry entries. A source name on a record describes provenance. Operators can supply a labeled metadata page or configure a [search endpoint](ADAPTERS.md). These routes do not register a connection to the named collection. For example, an operator can set the label on a local file and retain the original title and script. File availability is recorded separately.
+
+| Reported family | Registry key | Connection or import status |
 | --- | --- | --- |
-| Library Genesis Russian fork | libgen-rs | Unsupported. Use authorized library catalogs or Open Library. |
-| Library Genesis second fork | libgen-li | Unsupported. Use authorized edition snapshots. |
-| LibGen scientific journal collections | sci-mag | Unsupported. Use Crossref DOI records. |
-| Sci-Hub | sci-hub | Unsupported. Use Crossref and authorized institutional metadata. |
-| Z-Library | z-library | Unsupported. Use Open Library or publisher snapshots. |
-| Z-Library Chinese collection | z-library-chinese | Unsupported. Use authorized multilingual catalogs. |
+| Library Genesis Russian fork | libgen-rs | Not connected |
+| Library Genesis second fork | libgen-li | Not connected |
+| LibGen scientific journal collections | sci-mag | Not connected |
+| Sci-Hub | sci-hub | Not connected |
+| Z-Library | z-library | Not connected |
+| Z-Library Chinese collection | z-library-chinese | Not connected |
 | Internet Archive and controlled digital lending | ia | Open text metadata subset. No controlled digital lending integration. |
-| DuXiu and Chaoxing | duxiu-chaoxing | Unsupported. Use authorized library records with original titles and aliases. |
-| Direct uploads | direct-uploads | No file uploads. Operators may provide authorized node metadata. |
-| MagzDB | magzdb | Unsupported. Use publisher periodical records or Crossref. |
-| Nexus and STC | nexus-stc | Unsupported. Use DOI records or authorized institutional catalogs. |
+| DuXiu and Chaoxing | duxiu-chaoxing | Not connected |
+| Direct uploads | direct-uploads | Local metadata import in the browser. No file hosting. |
+| MagzDB | magzdb | Not connected |
+| Nexus and STC | nexus-stc | Not connected |
 | HathiTrust | hathitrust | HathiFiles public-domain full-view holdings metadata subset. |
 | Open Library | openlibrary | Work-level search metadata. No inferred edition ISBN or access. |
-| WorldCat and OCLC | oclc | Disabled. Requires [OCLC authorization](https://www.oclc.org/developer/api/oclc-apis/worldcat-search-api.en.html) and applicable reuse rights. |
-| Google Books | google-books | Disabled. No API credentials or blanket storage rights assumed. Review [Books terms](https://developers.google.com/books/terms) and [branding](https://developers.google.com/books/branding) before any integration. |
-| Unspecified metadata providers | other-metadata | Unsupported by default. Use independently authorized node records only. |
+| WorldCat and OCLC | oclc | Provider configuration required. [WorldCat Search API](https://www.oclc.org/developer/api/oclc-apis/worldcat-search-api.en.html) requires institutional eligibility and credentials. |
+| Google Books | google-books | Provider configuration required. [Volumes API](https://developers.google.com/books/docs/v1/using) requests require an API key or OAuth. See [terms](https://developers.google.com/books/terms) and [branding](https://developers.google.com/books/branding). |
+| Unspecified metadata providers | other-metadata | Not connected |
 | Additional scholarly alternative | crossref | Selected bibliographic facts from works responses. No abstracts or full text. |
 | Independent catalogs | node | Operator-provided bibliographic snapshots. No service subscription or reader identity required. |
 
 ## Accepted inputs
 
-Replace `node` and the filename in the example with the corresponding provider key and an already authorized small local response. These are **offline parsers**, with no API keys, requests, pagination or bulk collection. Observe each provider’s current terms, attribution rules and rate limits when obtaining permitted snapshots independently. These parsers use synthetic regression fixtures. The web adapters above are separate.
+Replace `node` and the filename in the example with the corresponding provider key and a small local response covered by your data agreement. These are **offline parsers**, with no API keys, requests, pagination or bulk collection. Observe each provider’s current terms, attribution rules and rate limits when sourcing snapshots. These parsers use synthetic regression fixtures. The web adapters above are separate.
 
 * **node** uses `bibliotheca-solis/node/1` and a records array. Supply title, author, edition, language, date, format and a public HTTPS bibliographic citation without credentials, query or fragment. Use the [edition contract](BIBLIOTHECA.md) for optional aliases, ISBN and DOI. Availability may be unknown (default), open or authorized. These are claims about external access, never local readability. A citation alone never creates a file action. Keep tokens, private notes and personal data out of metadata.
 * **openlibrary** accepts [Search API](https://openlibrary.org/dev/docs/api/search) docs with a work key, title and optional author_name and first_publish_year. An aggregate work does not assert the language or rights of a particular edition.
@@ -82,7 +90,7 @@ python3 bibliography.py --profile "$demo" index node samples/provider.json --ope
 python3 bibliography.py --profile "$demo" serve --share-node-metadata
 ```
 
-For real catalogs, verify provider authorization, file rights and public URLs independently before approving an exact host. Repeat `--allow-provider HOST` for additional providers. No host approval is taken from the snapshot. Only plain HTTPS paths are accepted. Credentials, query strings, nonstandard ports, fragments and traversal are rejected. Use stable, public, provider-controlled endpoints. Never include signed URLs, private tokens or links to unauthorized copies.
+For real catalogs, verify provider authorization, file rights and public URLs independently before approving an exact host. Repeat `--allow-provider HOST` for additional providers. No host approval is taken from the snapshot. Only plain HTTPS paths are accepted. Credentials, query strings, nonstandard ports, fragments and traversal are rejected. Use stable, public, provider-controlled endpoints. Never include signed URLs, private tokens or unverified file links.
 
 | Optional access kind | What the reader sees | Required evidence |
 | --- | --- | --- |

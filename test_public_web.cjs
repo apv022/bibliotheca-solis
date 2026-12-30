@@ -105,6 +105,32 @@ async function test(browser,url,mobile,cache){
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await page.locator('#cache-panel').isVisible(),cache);
   assert.equal(await page.locator('#peer-covers').isChecked(),false);
+  assert.equal(await page.locator('#peer-list label').count(),staticSite||cache?14:15);
+  assert.match(await page.locator('#coverage').textContent(),/WorldCat/);
+  assert.match(await page.locator('#coverage').textContent(),/Google Books/);
+  await click('#file-view');
+  const traffic=local.length;
+  const entry={metadata:{title:'Private Study',author:[{name:'Test'}],published:'2020-01-01',
+    identifier:'urn:isbn:9781783748112'},links:[{href:'https://example.org/book.pdf'}]};
+  const upload=async buffer=>page.locator('#catalog-file').setInputFiles({name:'sample.json',mimeType:'application/json',buffer});
+  await upload(Buffer.from(JSON.stringify({metadata:{title:'Example institution'},publications:[entry,entry]})));
+  await page.locator('#list article').first().waitFor();await count(1);
+  await search('Private');await count(1);
+  await click('#list article button');
+  assert.equal(await page.locator('#edition-dialog a').count(),0);
+  assert.match(await page.locator('#edition-facts').innerText(),/Example institution/);
+  assert(!page.url().includes('edition'));
+  await click('#edition-close');
+  await upload(Buffer.alloc(262145));await page.getByText(/Could not open this catalog/).waitFor();
+  await count(1);
+  await page.locator('#catalog-file').setInputFiles('samples/open-catalog.json');
+  await page.waitForFunction(()=>document.querySelectorAll('#list article').length===2);
+  await search('Japji');await count(1);
+  assert.equal(await page.evaluate(()=>localStorage.length),0);
+  await click('#clear-file');await count(0);
+  assert.equal(local.length,traffic);
+  await click('#index-view');
+  assert.equal(await page.locator('#query').inputValue(),'');
   await click('#featured');
   assert.equal(await page.locator('#edition-external a').getAttribute('href'),'https://www.e-rara.ch/cgj/download/pdf/1905969');
   await click('#edition-close');
@@ -190,7 +216,7 @@ async function test(browser,url,mobile,cache){
     await delay(950);await wait('Search stopped');
     await click('#source-picker');
     for(const name of ['Internet Archive','Zenodo','Open Library',...(staticSite?[]:['Museum'])])
-      await click(page.locator('#peer-list label').filter({hasText:name}));
+      await click(page.locator('#peer-list label').filter({hasText:new RegExp('^'+name)}));
     await search('Reference');await wait(staticSite?'Open Library answered':'2 of 2');
     await click('[data-access=references]');await count(staticSite?1:2);
     await click(page.getByRole('button',{name:'Reference title'}));

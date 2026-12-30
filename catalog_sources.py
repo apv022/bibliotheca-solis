@@ -6,16 +6,17 @@ from urllib.parse import quote, urlsplit
 import bibliography as bib
 
 REGISTRY = {
-    'node': 'Authorized metadata snapshot v1',
+    'node': 'Operator metadata snapshot v1',
     'openlibrary': 'Search API work metadata',
     'ia': 'Advanced Search open text metadata only, no CDL',
     'hathitrust': 'HathiFiles public-domain holdings metadata',
     'crossref': 'REST works bibliographic facts',
-    'google-books': 'Volumes v1 disabled pending permission, no indexing',
-    'oclc': 'WorldCat authorization required, disabled',
-    **{k: 'Historical provenance only, unsupported' for k in (
+    'google-books': 'Volumes API · operator key required · no built-in connection',
+    'oclc': 'WorldCat Search API · institution credentials required · no built-in connection',
+    'direct-uploads': 'Local metadata files · use node for CLI import',
+    **{k: 'Not connected' for k in (
         'libgen-rs','libgen-li','sci-mag','sci-hub','z-library','z-library-chinese',
-        'duxiu-chaoxing','direct-uploads','magzdb','nexus-stc','other-metadata')}
+        'duxiu-chaoxing','magzdb','nexus-stc','other-metadata')}
 }
 UNKNOWN='Unknown'
 OPEN='Reported open by provider · verify at source'
@@ -64,7 +65,7 @@ def provider_rows(provider,raw):
     elif provider=='crossref':
         items=data['message']['items']
     else:
-        raise ValueError('Provider is disabled for indexing')
+        raise ValueError('No offline parser configured for this source')
     if not isinstance(items,list) or len(items)>bib.MAX_RECORDS:
         raise ValueError('Invalid record list')
     for item in items:
@@ -142,7 +143,7 @@ def ingest(profile,provider,operator,raw,approved=()):
                     # Provider adapters construct citations from identifiers, never supplied links.
                     row['access']=dict(kind='reference',url=row['source'],host=urlsplit(row['source']).hostname)
                 row.update(operator=operator,provider=provider,availability=status,
-                           metadata_license='Operator authorized · no redistribution assumed')
+                           metadata_license='Operator-supplied metadata · check redistribution terms')
                 count+=bib.save(db,row)
     except (AttributeError,IndexError,TypeError,KeyError) as exc:
         raise ValueError('Malformed provider metadata') from exc
