@@ -77,10 +77,10 @@ The [AGPL v3 license](LICENSE) covers the code. The separate title-page image `a
 
 ## Vercel static hosting
 
-1. In **Add New → Project**, import the GitHub repository `apv022/bibliotheca-solis`. Use the repository root, production branch `main` and framework **Other**.
+1. In **Add New → Project**, import the GitHub repository `apv022/bibliotheca-solis`. Use the repository root, production branch `master` and framework **Other**.
 2. Leave dashboard build overrides off. The included [Vercel configuration](vercel.json) skips installation, builds with `python3 -B -S build_static.py` and publishes only `dist`. No environment variables, functions, private profile or running Python server are needed. Deploy when ready.
 3. On the resulting site verify that `/` opens Discover, `/catalog` returns an empty JSON array, `/discovery` lists seven public sources with empty records and peers, and `/source.zip` returns the web source. Try a title search and open a source record. Only selected providers receive search terms. Hosting infrastructure may log normal asset requests.
-4. To attach a domain, open **Project Settings → Domains**, add the exact hostname (for example `library.apv.cool`) and use the DNS record Vercel shows for that project at your DNS provider. Check existing routing before changing it. Wait for verification and TLS before directing traffic there.
+4. Start with the default `vercel.app` address. To attach a domain later, open **Project Settings → Domains**, add the exact hostname (for example `library.apv.cool`) and use the DNS record Vercel shows for that project at your DNS provider. Check existing routing before changing it. Wait for verification and TLS before directing traffic there.
 
 Build locally from the checkout or extracted web ZIP with the same build command. Two internal rewrites map the catalog and discovery paths to JSON files. The static version has no private cache interface, custom peer list or Sol routes. For browser tests in the checkout run `python3 -m unittest -v test_static` with the [adapter test dependencies](ADAPTERS.md#checks). This checks a local equivalent of the rewrites, headers and public UI. Use the dedicated Python launch above for personal mode.
 
