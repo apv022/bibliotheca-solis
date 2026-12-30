@@ -6,6 +6,13 @@ Search public catalogs from the browser and open files directly at their provide
 
 **[Deploy the static frontend on Vercel](WEB.md#vercel-static-hosting)** · Import the repository root as **Other**. The included configuration builds only the public site.
 
+**Source preview.** The companion **Discover** view can search selected peer catalogs. Run `python3 demo_peers.py` and open the printed local address to try two synthetic peers. These views show that optional catalog demo. The standalone web frontend below searches public providers.
+
+<p align="center">
+<a href="docs/tour/bibliotheca-desktop.webp"><img src="docs/tour/bibliotheca-desktop.webp" alt="Discover results from two synthetic peer catalogs" width="75%"></a>
+<a href="docs/tour/bibliotheca-mobile.webp"><img src="docs/tour/bibliotheca-mobile.webp" alt="Catalog discovery at phone width" width="21%"></a>
+</p>
+
 ## Run the web frontend
 
 Use Python 3.11 or newer. From this directory run
