@@ -1,6 +1,6 @@
 # Bibliotheca Solis · Library of the Sun
 
-This independent distribution derives from Thoth. The installed ID, executable, routes, action names, appdata and localStorage keys stay compatible. The [Bibliotheca Solis mark](sol/icon.svg) uses the geometry of Lapis Philosophorum. The catalog covers your local books and a limited cache of imported open records. A result does not imply that a digital file exists or that its text or artwork can be redistributed.
+This independent distribution derives from Thoth. The installed ID, executable, routes, action names, appdata and localStorage keys stay compatible. The [Bibliotheca Solis mark](sol/icon.svg) uses the geometry of Lapis Philosophorum. The catalog covers your local books and a limited cache of imported open records. A result does not imply that a digital file exists.
 
 ## Search live catalogs
 
@@ -34,7 +34,7 @@ The local catalog and page index are unchanged. The reading shelf stays private 
 
 The fixture uses structured [Wikidata CC0 metadata](https://www.wikidata.org/wiki/Wikidata:Licensing) for [Pride and Prejudice](https://www.wikidata.org/wiki/Q170583) and [Japji Sahib](https://www.wikidata.org/wiki/Q972330). These are work records. The date for Japji Sahib is deliberately left unknown. The Gurmukhi rendering and transliteration variants are curated search aliases supplied under CC0. They preserve the original script without relying on automatic transliteration. No files or artwork from those sources are included.
 
-Use the sample as the v1 JSON contract. Optional isbn and doi fields identify editions. A batch must be valid CC0 metadata, contain at most 500 records, and fit within 4 MiB. Each canonical row is limited to 4 KiB with at most ten aliases. The same overall bounds apply to the stored open catalog. Imports validate types, normalize Unicode and identifiers, check ISBN digits and reject arbitrary extra fields. An HTTPS source is a citation supplied by the contributor, never fetched by the importer. Verify provenance and the asserted license independently.
+Use the sample as the v1 JSON contract. Optional isbn and doi fields identify editions. A batch must be valid CC0 metadata, contain at most 500 records, and fit within 4 MiB. Each canonical row is limited to 4 KiB with at most ten aliases. The same overall bounds apply to the stored open catalog. Imports validate types, normalize Unicode and identifiers, check ISBN digits and reject arbitrary extra fields. An HTTPS source is a citation supplied by the contributor, never fetched by the importer.
 
 The importer matches normalized ISBN-13, DOI and a conservative title, author, language, edition, date and format fingerprint. Ambiguous or contradictory identifiers abort a file import. Repeated claims keep the first entry. An exact signed copy can add proof to an unsigned record. The importer does not combine fields from differently signed claims. There is no fuzzy work clustering or automated correction of conflicting records.
 
@@ -69,7 +69,7 @@ Publication requires an imported open metadata ID from the search command, a per
 
 The signer reads one validated sidecar record. It cannot enumerate reader books, attach files, publish a bulk list, or include highlights, bookmarks or covers. The v1 application convention uses Nostr kind 30078, a t tag of bibliotheca-solis-v1, a d tag of that topic plus a colon and the edition fingerprint, and JSON content containing schema and record. The Rust-backed nostr-sdk verifies event IDs and signatures. The receiver checks the schema, tag binding, timestamp and pinned author. A signature proves attribution only. Offline file import is a separate deliberate trust decision. The UI displays the signing key and event ID when present.
 
-Each operation has a ten-second profile cooldown, a 32-event request limit per relay and hard limits of 64 received frames, 16 KiB per message and an eight-second receive window. This is bounded discovery with a first-seen cache. It does not implement a live global index, update reconciliation or deletion propagation. NIP-94 file descriptors are deferred pending a separate per-file authorization policy. There is no external file ingestion, relay deployment or mandatory registry.
+Each operation has a ten-second profile cooldown, a 32-event request limit per relay and hard limits of 64 received frames, 16 KiB per message and an eight-second receive window. This is bounded discovery with a first-seen cache. It does not implement a live global index, update reconciliation or deletion propagation. NIP-94 file descriptors are deferred. There is no external file ingestion, relay deployment or mandatory registry.
 
 ## Reproduce the checks
 

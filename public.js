@@ -639,7 +639,7 @@ const PublicUI=(()=>{
       ['No link: no address to link to','National Central Library rare books (Taiwan), PTPress and Science Reading. Their search results have no address of their own.'],
       ['No link: not verified','Russian State Library (refused the test browser), Wanfang local gazetteers, zjjd and KulturPass.'],
       ['No link: subscription','EBSCOhost eBook Index.'],
-      ['No link: no lawful public catalog','CERLALC, the Chinese architecture books, the Czech journal spreadsheets and the newspaper and magazine archive. Anna’s copies come from a leak, an exploit or uploads, or have no single catalog.'],
+      ['No link: other','CERLALC, the Chinese architecture books, the Czech journal spreadsheets and the newspaper and magazine archive.'],
       ['Not connected','Anna’s Archive, LibGen (RS and LI), Sci-Mag, Sci-Hub, Z-Library, Z-Library Chinese, Nexus / STC, MagzDB, Trantor, Memory of the World, Shukui, DuXiu / Chaoxing and Zhizhen, and Anna’s upload and adult collections.']
     ])list.append(node('dt',name),node('dd',description));
     const hint=node('div','');

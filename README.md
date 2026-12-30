@@ -37,4 +37,4 @@ This independent source snapshot derives from [apv022/thoth at 8923091](https://
 * The Sol starter catalog contains one metadata example for [Plato’s Republic, translated by Benjamin Jowett](https://www.gutenberg.org/ebooks/1497). The upstream checksum identifies one specific EPUB revision. The public website does not use this catalog.
 * [Open metadata](samples/open-catalog.json) includes two CC0 work records with citations. The other JSON samples are fictional operator fixtures. The [demo](PEERS.md) uses original CC0 covers and short texts.
 
-Keep private catalogs, credentials and personal files outside the checkout. File and artwork licenses are independent of bibliographic metadata.
+Keep private catalogs, credentials and personal files outside the checkout.
