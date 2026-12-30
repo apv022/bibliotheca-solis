@@ -42,6 +42,14 @@
 #source-names{margin-bottom:.7rem}
 #public-hint a{font-size:.8rem}
 .public-search #shortcuts{margin:.15rem 0 .95rem}
+#lookups{font-size:.84rem;color:#bebcb6}
+#lookups summary{padding:.75rem 0;font-size:.94rem;font-weight:500;color:#ddd4c5}
+#lookups p{margin:0 0 .5rem;font-size:.79rem;color:#b5b1ac}
+#lookups ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:0 1.2rem}
+#lookups li{padding:.2rem 0;border-top:1px solid var(--thoth-line)}
+#lookups a{display:flex;align-items:center;min-height:44px;color:var(--sun)}
+#lookups a::after{content:'↗';margin-left:.35rem}
+#lookups small{display:block;color:#a8a69f;margin-bottom:.35rem;font-weight:400;letter-spacing:0}
 .public-search #coverage{margin-top:1.5rem}
 .public-search #coverage summary{font-size:.94rem;font-weight:500}
 .public-search #list .jacket.illustrated::before{content:none}

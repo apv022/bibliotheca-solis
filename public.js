@@ -409,6 +409,45 @@ const PublicCatalog=(()=>{
   }};
 })();
 
+// Catalogs from Anna's Archive's import list that have no keyless browser interface
+// here. Each is a plain link: nothing is requested until the reader opens it. The
+// address formats come from the provider's documentation or its own search form.
+// `url` takes any query, `isbn` a checked ISBN-13, `words` anything but an ISBN.
+const LOOKUPS=(()=>{
+  const e=encodeURIComponent;
+  const airiti=q=>'https://www.airitibooks.com/Search/SearchResult?p=1&ps=30&o=6&s=0'+
+    '&BreadCrumbPath=%E6%AA%A2%E7%B4%A2%E7%B5%90%E6%9E%9C%E9%A0%81'+
+    [['1','27'],['1','28'],[e(q),'1']].map(([k,fn],i)=>'&sl%5B'+i+'%5D.k='+k+'&sl%5B'+i+'%5D.fn='+fn+
+      '&sl%5B'+i+'%5D.fl=0&sl%5B'+i+'%5D.t=0&sl%5B'+i+'%5D.fq=false').join('');
+  return [
+    {name:'WorldCat',note:'Library holdings',url:q=>'https://www.worldcat.org/search?q='+e(q)},
+    {name:'Google Books',note:'ISBN only',isbn:n=>'https://books.google.com/books?vid=ISBN'+n},
+    {name:'ISBNdb',note:'ISBN only',isbn:n=>'https://isbndb.com/book/'+n},
+    {name:'Goodreads',note:'Reader catalog',url:q=>'https://www.goodreads.com/search?q='+e(q)},
+    {name:'OverDrive / Libby',note:'Library ebooks and audiobooks',url:q=>'https://www.overdrive.com/search?q='+e(q)},
+    {name:'ISBN register',note:'Publisher names and ISBN prefixes',words:q=>'https://grp.isbn-international.org/search/piid_solr?keys='+e(q)},
+    {name:'Bloomsbury Collections',note:'Publisher catalog',url:q=>'https://www.bloomsburycollections.com/search-results?any='+e(q)},
+    // A slash in this path segment may not survive the server, so no link then.
+    {name:'Taiwan eBook',note:'National Central Library',url:q=>q.includes('/')?'':
+      'https://taiwanebook.ncl.edu.tw/en/search/all/'+e('"'+q+'"')+'/all/asc/grid/1'},
+    // SKLIB's own search form encodes the query twice.
+    {name:'SKLIB',note:'China Social Science Library',url:q=>
+      'https://www.sklib.cn/booklib/search?SiteID=122&resType=&q='+e(e(q))+'&field=all&preciseSearch=N'},
+    {name:'iRead eBooks',note:'Airiti, Taiwan',url:airiti}
+  ];
+})();
+
+// The links that fit a query, as [name, note, address].
+function lookupLinks(value){
+  const q=value.trim().normalize('NFC');
+  if(q.length>128||!/[\p{L}\p{N}]/u.test(q)||/[\p{Cc}\p{Cs}]/u.test(q))return [];
+  let number='';
+  try{number=PeerSearch.isbn13(q)}catch{/* Not an ISBN. */}
+  return LOOKUPS.map(l=>[l.name,l.note,
+    l.url?l.url(number||q):l.isbn?number&&l.isbn(number):!number&&l.words(q)
+  ]).filter(([,,address])=>address);
+}
+
 // Web-only controls. The private reader, the Sol host and peer-only sites do
 // not load this script or receive any built-in provider configuration.
 const PublicUI=(()=>{
@@ -521,6 +560,16 @@ const PublicUI=(()=>{
       start.append(section);
     }
   }
+  function lookAround(){
+    const box=$('lookups');
+    const links=document.body.classList.contains('public-search')?lookupLinks($('query').value):[];
+    box.hidden=!links.length;
+    box.querySelector('ul').replaceChildren(...links.map(([name,note,address])=>{
+      const a=node('a',name);
+      a.href=address;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';
+      const item=node('li','');item.append(a,node('small',note));return item;
+    }));
+  }
   function visible(on){
     document.body.classList.toggle('public-search',on);
     $('access-tabs').hidden=$('start-search').hidden=!on;
@@ -537,6 +586,7 @@ const PublicUI=(()=>{
       for(const key in buckets)buckets[key]=[];
       $('shelf-nav').hidden=false;
     }
+    lookAround();
   }
   function init(){
     $('filters').after($('peer-options'));
@@ -545,6 +595,14 @@ const PublicUI=(()=>{
     const clearNext=()=>{$('next-page').hidden=true;$('next-page').onclick=null};
     $('query').addEventListener('input',clearNext);
     $('filters').addEventListener('reset',clearNext);
+    const lookups=node('details','');lookups.id='lookups';lookups.hidden=true;
+    lookups.append(node('summary','Look up elsewhere'),
+      node('p','Opens the site in a new tab with your search. Nothing is sent until you open a link.'),
+      node('ul',''));
+    $('start-search').before(lookups);
+    $('query').addEventListener('input',lookAround);
+    $('filters').addEventListener('submit',lookAround);
+    $('filters').addEventListener('reset',()=>setTimeout(lookAround,0));
     $('query').spellcheck=false;
     $('source-picker').onclick=()=>{
       const panel=$('peer-list');
@@ -570,10 +628,20 @@ const PublicUI=(()=>{
     const list=$('coverage').querySelector('dl');
     for(const p of peers)list.append(node('dt',p.name),node('dd',p.kind?p.description:'Configured operator · '+p.origin));
     list.append(node('dt','Local files'),node('dd','Import · OPDS 2, Bibliotheca JSON and peer snapshots · metadata only'));
-    for(const [name,description] of [['Google Books','Operator API key required'],['WorldCat / OCLC','Institution credentials required']]){
-      if(!peers.some(p=>p.name===name))list.append(node('dt',name),node('dd',description+' · no connector configured'));
+    const search={'Google Books':' Search inside this app needs an operator API key; none is configured.',
+      'WorldCat':' Search inside this app needs institution credentials; none are configured.'};
+    for(const l of LOOKUPS){
+      const configured=peers.some(p=>p.name.startsWith(l.name));
+      list.append(node('dt',l.name),node('dd','Lookup link · '+l.note+
+        ' · opens at the provider, nothing is fetched here.'+(!configured&&search[l.name]||'')));
     }
-    list.append(node('dt','Not connected'),node('dd','LibGen (RS and LI), Sci-Mag, Sci-Hub, Z-Library, Z-Library Chinese, DuXiu / Chaoxing, MagzDB and Nexus / STC.'));
+    for(const [name,description] of [
+      ['No link: no address to link to','National Central Library rare books (Taiwan), PTPress and Science Reading. Their search results have no address of their own.'],
+      ['No link: not verified','Russian State Library (refused the test browser), Wanfang local gazetteers, zjjd and KulturPass.'],
+      ['No link: subscription','EBSCOhost eBook Index.'],
+      ['No link: no lawful public catalog','CERLALC, the Chinese architecture books, the Czech journal spreadsheets and the newspaper and magazine archive. Anna’s copies come from a leak, an exploit or uploads, or have no single catalog.'],
+      ['Not connected','Anna’s Archive, LibGen (RS and LI), Sci-Mag, Sci-Hub, Z-Library, Z-Library Chinese, Nexus / STC, MagzDB, Trantor, Memory of the World, Shukui, DuXiu / Chaoxing and Zhizhen, and Anna’s upload and adult collections.']
+    ])list.append(node('dt',name),node('dd',description));
     const hint=node('div','');
     hint.id='public-hint';
     const names=node('div','');names.id='source-names';
